@@ -22,13 +22,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 <div class="k"><sc-for list="{{ d.stats }}" as="x"><div class="card" style="border-top:3px solid #fbbf24"><div style="font-size:12px;color:#55607a">{{ x.l }}</div><div style="font-size:19px;font-weight:700">{{ x.v }}</div></div></sc-for></div>
 <div class="card" style="overflow-x:auto"><h2>แผนเทียบจริงรายช่วง (กรอกเวลาแบบ 19:20 หรือ 1:30)</h2><x-table><x-tr><x-th>ช่วง / จุดออก → จุดเข้า</x-th><x-th>กม.</x-th><x-th>Cut off แผน</x-th><x-th>Cut off จริง</x-th><x-th>HT PA</x-th><x-th>HT ACT</x-th><x-th>ผลเวลาวิ่ง</x-th><x-th>ต้องถึง</x-th><x-th>ถึง</x-th><x-th>ผลการถึง</x-th></x-tr>
 <sc-for list="{{ d.legs }}" as="l"><x-tr><x-td><b>{{ l.n }}.</b> {{ l.a }} → {{ l.b }}</x-td><x-td>{{ l.km }}</x-td><x-td>{{ l.cut }}</x-td><x-td><input class="in" type="text" aria-label="Cut off จริง" value="{{ l.cutAct }}" onChange="{{ l.setCut }}" placeholder="{{ l.cut }}"></x-td><x-td>{{ l.ht }}</x-td><x-td><input class="in" type="text" aria-label="HT ACT" value="{{ l.act }}" onChange="{{ l.setAct }}" placeholder="ชม.:นาที"></x-td><x-td style="background:{{ l.tint }};color:{{ l.color }};font-weight:700">{{ l.delta }}</x-td><x-td>{{ l.arr }}</x-td><x-td>{{ l.eta }}</x-td><x-td style="background:{{ l.arrTint }};color:{{ l.arrColor }};font-weight:700">{{ l.arrShort }}</x-td></x-tr></sc-for>
-<x-tr style="background:{{ d.tint }};font-weight:700"><x-td>รวมเวลาวิ่ง</x-td><x-td></x-td><x-td></x-td><x-td></x-td><x-td>{{ d.paTotal }}</x-td><x-td>{{ d.actTotal }}</x-td><x-td style="color:{{ d.color }}">{{ d.totalDelta }}</x-td><x-td></x-td><x-td></x-td><x-td></x-td></x-tr></x-table></div>
+<x-tr style="background:{{ d.tint }};font-weight:700"><x-td>สรุปรวม</x-td><x-td>{{ d.kmTotal }}</x-td><x-td>{{ d.cutPlan }}</x-td><x-td style="color:{{ d.depColor }}">{{ d.cutReal }}</x-td><x-td>{{ d.paTotal }}</x-td><x-td>{{ d.actTotal }}</x-td><x-td style="color:{{ d.color }}">{{ d.totalDelta }}</x-td><x-td>{{ d.dueEnd }}</x-td><x-td>{{ d.etaEnd }}</x-td><x-td style="background:{{ d.vt }};color:{{ d.vc }}">{{ d.arrEnd }}</x-td></x-tr></x-table><div style="font-size:12px;color:#55607a;margin-top:4px">แถวสรุป: “ปล่อยช้ารวม” คือผลรวมความช้าของทุกจุดปล่อย ส่วน ต้องถึง / ถึง / ผลการถึง เป็นของปลายทางสุดท้าย</div></div>
 <div class="row">
 <div class="card" style="flex:0 0 210px;background:linear-gradient(#e0f2fe,#fff)"><div style="position:relative">
 <svg viewBox="0 0 345 620" style="display:block;width:100%" role="img" aria-label="แผนที่ประเทศไทยแสดงเส้นทาง"><path d="{{ th }}" transform="translate(6 8)" fill="#5b7a62"></path><path d="{{ th }}" fill="#d9ead3" stroke="#6b8f71"></path><path class="leg" d="{{ d.idle }}" fill="none" stroke="#1d4e89" stroke-width="6"></path><path class="leg" d="{{ d.ok }}" fill="none" stroke="#16a34a" stroke-width="6"></path><path class="leg" d="{{ d.late }}" fill="none" stroke="#dc2626" stroke-width="6"></path></svg>
 <sc-for list="{{ d.pins }}" as="m"><span style="position:absolute;left:{{ m.x }};top:{{ m.y }};transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:{{ m.bg }};color:#fff;border:2px solid #fff;font-size:11px;font-weight:700;text-align:center;line-height:18px">{{ m.n }}</span></sc-for></div></div>
 <div class="card" style="flex:1 1 230px"><h2>เส้นทาง (สีตามเวลาวิ่ง)</h2><sc-for list="{{ d.legs }}" as="l"><div style="font-weight:700;font-size:13px">● {{ l.a }}</div><div style="margin:2px 0 2px 4px;border-left:6px solid {{ l.color }};padding:4px 0 4px 10px;font-size:12.5px">ช่วง {{ l.n }} · <b style="color:{{ l.color }}">วิ่ง: {{ l.delta }}</b><br><b style="color:{{ l.arrColor }}">ถึง: {{ l.arrShort }}</b></div></sc-for><div style="font-weight:700;font-size:13px">● {{ d.end }}</div></div>
-<div class="card" style="flex:2 1 300px;background:#fff7e6;font-size:13px;line-height:1.6"><h2>บทสรุปและวิเคราะห์</h2><div role="status" style="font-weight:700;padding:8px;border-radius:8px;border-left:5px solid {{ d.color }};background:{{ d.tint }}">{{ d.result }}</div><sc-for list="{{ d.insights }}" as="x"><div style="margin-top:6px">• {{ x }}</div></sc-for></div>
+<div class="card" style="flex:2 1 300px;background:#fff7e6;font-size:13px;line-height:1.6"><h2>บทสรุปและวิเคราะห์</h2><div style="font-weight:700;font-size:15px;padding:8px;margin-bottom:6px;border-radius:8px;border-left:5px solid {{ d.vc }};background:{{ d.vt }}">{{ d.verdict }}</div><div role="status" style="padding:8px;border-radius:8px;border-left:5px solid {{ d.color }};background:{{ d.tint }}">เวลาวิ่ง: {{ d.result }}</div><sc-for list="{{ d.insights }}" as="x"><div style="margin-top:6px">• {{ x }}</div></sc-for></div>
 </div>
 </sc-if>
 <sc-if value="{{ isList }}">
@@ -79,7 +79,7 @@ const at=n=>POS[parseInt(n)],pts=[at(f.a),...a.map(r=>at(r.b))].filter(Boolean),
 let el=0;a.forEach((r,i)=>{if(r.cut!=null&&r.arr!=null)el+=(r.arr-r.cut+1440)%1440;if(i&&r.cut!=null&&a[i-1].arr!=null)el+=(r.cut-a[i-1].arr+1440)%1440;});
 const dur=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),ht=dur(a.reduce((n,r)=>n+(r.p||0),0)),bad=a.filter(r=>r.check!=='ปกติ');
 const log=S.logs[S.detail]||{},std=a.reduce((n,r)=>n+(r.p||0),0),multi=a.length>1;
-const read=t=>{const m=/^\s*(\d{1,3})[:.]([0-5]\d)\s*$/.exec(t||'');return m?m[1]*60+ +m[2]:null;};
+const read=t=>{const c=String(t||'').replace(/[๐-๙]/g,d=>'๐๑๒๓๔๕๖๗๘๙'.indexOf(d)).replace(/[：;,]/g,':').replace(/น\.|[\s\u200b-\u200f\u2060\ufeff]/g,'');const m=/^(\d{1,3})[:.]([0-5]\d)$/.exec(c)||/^(\d{1,2})([0-5]\d)$/.exec(c);return m?m[1]*60+ +m[2]:null;};
 const acts=a.map((r,i)=>read(log['act'+i])),done=acts.filter(v=>v!=null).length,sum=acts.reduce((n,v)=>n+(v||0),0),all=done===a.length;
 const tone=o=>o==null?['#1d4e89','#eef2f7']:o>0?['#dc2626','#fee2e2']:['#16a34a','#dcfce7'];
 const diff=o=>o>0?'ช้ากว่ามาตรฐาน '+dur(o)+' ชม.':o<0?'เร็วกว่ามาตรฐาน '+dur(-o)+' ชม.':'ตรงตามมาตรฐาน';
@@ -97,21 +97,21 @@ const late1=(o,w)=>o==null?w:o>0?'ช้า '+dur(o)+' ชม.':o<0?'เร็�
 const T=a.map((r,i)=>{const c=clock(log['cut'+i]),dep=c==null||r.cut==null?null:((c-r.cut+2160)%1440)-720;
 const win=r.cut!=null&&r.arr!=null?(r.arr-r.cut+1440)%1440:null,run=acts[i]==null?r.p:acts[i];
 const end=dep==null||win==null||run==null?null:dep+run-win;
-return{c,dep,end,assumed:acts[i]==null,run:end==null?null:run-win,eta:end==null?'-':hm((c+run)%1440)};});
-const insights=[],filled=T.filter(t=>t.end!=null).length,last=T[T.length-1];
-if(!filled)insights.push('กรอก Cut off จริง เพื่อดูว่าการปล่อยรถกระทบเวลาถึงอย่างไร');
-else{
-if(last.end!=null)insights.push('ปลายทาง '+a[a.length-1].b+': ต้องถึง '+hm(a[a.length-1].arr)+' ถึง '+last.eta+' ('+late1(last.end)+') มาจากการปล่อยรถช่วงสุดท้าย: '+late1(last.dep)+' และเวลาวิ่งช่วงสุดท้าย: '+late1(last.run)+(last.assumed?' (ยังไม่กรอก HT ACT จึงใช้ PA HT)':''));
-else insights.push('กรอก Cut off จริงของช่วงสุดท้าย เพื่อสรุปเวลาถึงปลายทาง');
-T.forEach((t,i)=>{if(t.end==null)return;const n='ช่วง '+(i+1)+': ';
-if(t.end>0)insights.push(n+'ถึงช้า '+dur(t.end)+' ชม. สาเหตุ: '+[t.dep>0?'ปล่อยช้า '+dur(t.dep)+' ชม.':'',t.run>0?'วิ่งเกิน '+dur(t.run)+' ชม.':''].filter(Boolean).join(' + '));
-else if(t.dep>0)insights.push(n+'ปล่อยช้า '+dur(t.dep)+' ชม. แต่เวลาวิ่งชดเชยได้ จึงถึงทันเวลา');
-const nx=a[i+1];if(nx&&nx.cut!=null&&a[i].arr!=null){const gap=(nx.cut-a[i].arr+1440)%1440;if(t.end>gap)insights.push(n+'รถถึงหลัง Cut off ของช่วง '+(i+2)+' ('+hm(nx.cut)+') อย่างน้อย '+dur(t.end-gap)+' ชม. ช่วงถัดไปจะปล่อยไม่ทัน');
+return{c,dep,end,assumed:acts[i]==null,run:end==null?null:run-win,eta:end==null?(c==null&&log['cut'+i]?'เวลาผิด':'-'):hm((c+run)%1440)};});
+const insights=[],spots=[],nm=x=>x.replace(/^\s*\d+\s*/,''),last=T[T.length-1];
+a.forEach((r,i)=>{const t=T[i],n='ช่วง '+(i+1)+' '+nm(r.a)+' → '+nm(r.b)+': ';
+if(t.end==null){if(log['cut'+i]&&t.c==null)insights.push(n+'อ่าน Cut off จริงไม่ได้ กรุณาพิมพ์แบบ 07:44');return;}
+const why=[];if(t.dep>0){why.push('ปล่อยรถช้า');spots.push(nm(r.a)+' ปล่อยรถช้า '+dur(t.dep)+' ชม.');}if(t.run>0){why.push('วิ่งเกินเวลา');spots.push(nm(r.a)+' → '+nm(r.b)+' วิ่งเกิน '+dur(t.run)+' ชม.');}
+insights.push(n+(t.dep>0?nm(r.a)+' ปล่อยรถช้า '+dur(t.dep)+' ชม.':t.dep<0?'ปล่อยเร็ว '+dur(-t.dep)+' ชม.':'ปล่อยตรงเวลา')+' (Cut off '+hm(r.cut)+' จริง '+hm(t.c)+') · เวลาวิ่ง'+(t.run>0?'เกิน '+dur(t.run)+' ชม.':t.run<0?'เร็วกว่า '+dur(-t.run)+' ชม.':'ตรงมาตรฐาน')+(t.assumed?' (คาดการณ์จาก PA HT)':'')+' · ถึง '+t.eta+' ต้องถึง '+hm(r.arr)+' = '+late1(t.end)+(t.end>0?' · สาเหตุ: '+why.join(' และ '):''));
+const nx=a[i+1];if(nx&&nx.cut!=null&&r.arr!=null){const gap=(nx.cut-r.arr+1440)%1440;if(t.end>gap)insights.push('ผลกระทบ: ถึง '+nm(r.b)+' หลัง Cut off ช่วงถัดไป ('+hm(nx.cut)+') '+dur(t.end-gap)+' ชม.');
 const u=T[i+1];if(u.dep!=null&&gap+u.dep<t.end)insights.push('ตรวจสอบข้อมูล: Cut off จริงช่วง '+(i+2)+' เร็วกว่าเวลาที่รถถึงจากช่วง '+(i+1));}});
-if(filled===a.length&&T.every(t=>t.end<=0))insights.push('ทุกช่วงถึงตามกำหนด');}
+const verdict=last.end==null?'กรอก Cut off จริงของช่วงสุดท้าย เพื่อสรุปผลการถึงปลายทาง':(last.end>0?'✕ ถึงปลายทางล่าช้า '+dur(last.end)+' ชม.':'✓ ถึงปลายทางทันเวลา')+' · '+nm(a[a.length-1].b)+' ถึง '+last.eta+' (ต้องถึง '+hm(a[a.length-1].arr)+')'+(last.assumed?' · คาดการณ์จาก PA HT':'');
+if(spots.length)insights.unshift('จุดที่ล่าช้า: '+spots.join(' , '));
 const seg=want=>a.map((r,i)=>{const o=acts[i]==null?'idle':acts[i]>r.p?'late':'ok';return o===want&&pts[i+1]?'M'+pts[i][0]+' '+pts[i][1]+'L'+pts[i+1][0]+' '+pts[i+1][1]:'';}).join('');
 const setLog=(k,v)=>this.setState({logs:{...this.state.logs,[S.detail]:{...this.state.logs[S.detail],[k]:v}}});
-return{insights,end:a[a.length-1].b,paTotal:ht,actTotal:all?dur(sum):'-',totalDelta:delta(over),analysis,color,result,tint,single:!multi,multi,idle:seg('idle'),ok:seg('ok'),late:seg('late'),name:f.name,sub:'รหัส '+f.code+' · '+f.type+' · '+f.veh,
+const out=T.filter(t=>t.dep!=null),lateDep=out.filter(t=>t.dep>0),lateSum=lateDep.reduce((n,t)=>n+t.dep,0);
+const cutReal=!out.length?'รอกรอก':(lateDep.length?'ปล่อยช้า '+lateDep.length+' จุด รวม '+dur(lateSum)+' ชม.':'ไม่มีจุดปล่อยช้า')+(out.length<a.length?' (กรอก '+out.length+'/'+a.length+')':'');
+return{kmTotal:Math.round(a.reduce((n,r)=>n+(r.km||0),0)),cutPlan:a.length+' จุดปล่อย เริ่ม '+hm(a[0].cut),cutReal,depColor:!out.length?'#1d4e89':lateDep.length?'#dc2626':'#16a34a',dueEnd:hm(a[a.length-1].arr),etaEnd:last.eta,arrEnd:late1(last.end,'-'),verdict,vc:tone(last.end)[0],vt:tone(last.end)[1],insights,end:a[a.length-1].b,paTotal:ht,actTotal:all?dur(sum):'-',totalDelta:delta(over),analysis,color,result,tint,single:!multi,multi,idle:seg('idle'),ok:seg('ok'),late:seg('late'),name:f.name,sub:'รหัส '+f.code+' · '+f.type+' · '+f.veh,
 stats:[['ระยะทางรวม (ประมาณ)',x.km+' กม.'],['เวลาปล่อย (Cut off)',hm(f.cut)],['เวลาที่ต้องถึงปลายทาง',hm(z.arr)],['PA HT รวม (ชม.)',ht],['ความเร็วเฉลี่ย',x.v+' กม./ชม.']].map(([l,v])=>({l,v})),
 line:pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(''),
 pins:pts.map((p,i)=>({x:(p[0]/345*100)+'%',y:(p[1]/620*100)+'%',n:i+1,bg:i===0?'#15803d':i===pts.length-1?'#b91c1c':'#1d4e89'})),
