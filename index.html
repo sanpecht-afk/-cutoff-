@@ -34,7 +34,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 <sc-if value="{{ isList }}">
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h1>{{ title }}</h1><button onClick="{{ upload }}" style="background:#b45309;color:#fff;border:0">อัปโหลด Excel</button></div>
 <div class="card"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><sc-for list="{{ vehicles }}" as="b"><button onClick="{{ b.go }}" style="background:{{ b.bg }};font-size:12.5px">{{ b.label }}</button></sc-for></div>
-<div class="k" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><input type="search" aria-label="ค้นหาเส้นทาง" value="{{ q }}" onChange="{{ search }}" placeholder="ค้นหาชื่อ รหัส หรือ DC" class="in" style="width:auto;min-width:0"><x-select aria-label="รหัสเส้นทาง" value="{{ code }}" onChange="{{ pickCode }}" style="min-width:0"><sc-for list="{{ codes }}" as="o"><x-option value="{{ o.v }}">{{ o.t }}</x-option></sc-for></x-select><x-select aria-label="ชื่อเส้นทาง" value="{{ route }}" onChange="{{ pick }}" style="min-width:0"><sc-for list="{{ names }}" as="o"><x-option value="{{ o.v }}">{{ o.t }}</x-option></sc-for></x-select></div></div>
+<div class="k" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><input type="search" aria-label="ค้นหาเส้นทาง" value="{{ q }}" onChange="{{ search }}" placeholder="ค้นหาชื่อ รหัส หรือ DC" class="in" style="width:auto;min-width:0"><input type="search" class="in" style="width:auto;min-width:0" aria-label="จุดออก" placeholder="พิมพ์จุดออก" value="{{ from }}" onChange="{{ pickFrom }}"><input type="search" class="in" style="width:auto;min-width:0" aria-label="จุดเข้า" placeholder="พิมพ์จุดเข้า" value="{{ to }}" onChange="{{ pickTo }}"></div><sc-if value="{{ froms.length }}"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center"><span style="font-size:12px">จุดออกที่ตรงกัน:</span><sc-for list="{{ froms }}" as="o"><button onClick="{{ o.go }}" style="font-size:12.5px">{{ o.t }}</button></sc-for></div></sc-if><sc-if value="{{ tos.length }}"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center"><span style="font-size:12px">จุดเข้าที่ตรงกัน:</span><sc-for list="{{ tos }}" as="o"><button onClick="{{ o.go }}" style="font-size:12.5px">{{ o.t }}</button></sc-for></div></sc-if></div>
 <div class="k"><sc-for list="{{ kpis }}" as="x"><div class="card"><div style="font-size:13px;color:#55607a">{{ x.l }}</div><div style="font-size:24px;font-weight:700">{{ x.v }}</div></div></sc-for></div>
 <div class="row"><sc-for list="{{ tables }}" as="t"><div class="card" style="overflow-x:auto;flex:{{ t.flex }}"><h2>{{ t.title }}</h2><x-table><x-tr><sc-for list="{{ t.heads }}" as="h"><x-th>{{ h }}</x-th></sc-for></x-tr><sc-for list="{{ t.rows }}" as="r"><x-tr><sc-for list="{{ r.cells }}" as="c"><x-td><sc-if value="{{ c.link }}"><button onClick="{{ c.go }}" style="border:0;background:none;padding:0;color:#1d4e89;text-decoration:underline"><sc-for list="{{ c.parts }}" as="p"><span style="background:{{ p.bg }}">{{ p.t }}</span></sc-for></button></sc-if><sc-if value="{{ c.plain }}"><sc-for list="{{ c.parts }}" as="p"><span style="background:{{ p.bg }}">{{ p.t }}</span></sc-for></sc-if></x-td></sc-for></x-tr></sc-for></x-table></div></sc-for></div>
 <sc-if value="{{ paged }}"><div style="display:flex;gap:8px;align-items:center"><button onClick="{{ prev }}">ก่อนหน้า</button><span>{{ pageText }}</span><button onClick="{{ next }}">ถัดไป</button></div></sc-if>
@@ -57,18 +57,23 @@ const check=v>80?'เร็วเกิน 80':v!=null&&v<30?'ช้ากว่
 return{type,o,dst,veh,code,name,a,b,p,cut,arr,km,zone,v,band,check,cs:slot(cut),as:slot(arr),ht:p==null?'-':hm(p)};});
 const acc={};R.forEach(r=>{const k=r.type+r.code;acc[k]=(acc[k]||0)+(r.km||0);r.cum=acc[k];});
 class Component extends DCLogic {
-state={type:'AB',veh:'',route:'',q:'',detail:'',logs:{},page:0};
+state={type:'AB',veh:'',route:'',q:'',detail:'',from:'',to:'',logs:{},page:0};
 renderVals(){
-const S=this.state,key=r=>r.type+'|'+r.name,base=R.filter(r=>!S.type||r.type===S.type),q=S.q.trim().toLowerCase(),vp=base.filter(r=>!S.veh||r.veh===S.veh),hit=new Set(vp.filter(r=>[r.name,r.code,r.a,r.b,r.o,r.dst].join(' ').toLowerCase().includes(q)).map(key)),pool=vp.filter(r=>hit.has(key(r)));
+const S=this.state,key=r=>r.type+'|'+r.name,base=R.filter(r=>!S.type||r.type===S.type),q=S.q.trim().toLowerCase(),vp=base.filter(r=>!S.veh||r.veh===S.veh),hit=new Set(vp.filter(r=>[r.name,r.code,r.a,r.b,r.o,r.dst].join(' ').toLowerCase().includes(q)).map(key)),found=vp.filter(r=>hit.has(key(r))),trips={},_=found.forEach(r=>(trips[key(r)]=trips[key(r)]||[]).push(r)),
+has=(v,t)=>!t||v.toLowerCase().includes(t.trim().toLowerCase()),
+goes=(l,a,b)=>a?l.some((r,i)=>has(r.a,a)&&(!b||l.slice(i).some(x=>has(x.b,b)))):!b||l.some(x=>has(x.b,b)),
+pool=found.filter(r=>goes(trips[key(r)],S.from,S.to)),
+sug=(typed,vals,ok,field)=>{if(!typed.trim())return[];const all=[...new Set(found.map(vals))];if(all.includes(typed))return[];return all.filter(v=>has(v,typed)&&Object.values(trips).some(l=>ok(l,v))).slice(0,8).map(v=>({t:v,go:()=>this.setState({[field]:v,page:0})}));};
 const rows=S.route?pool.filter(r=>key(r)===S.route):pool;
 const stat=a=>{let km=0,m=0,dk=0,dm=0;a.forEach(r=>{km+=r.km||0;m+=r.p||0;if(r.km!=null&&r.p){dk+=r.km;dm+=r.p;}});return{n:a.length,routes:new Set(a.map(key)).size,km:Math.round(km).toLocaleString('en-US'),h:(m/60).toFixed(1),v:dm?(dk/(dm/60)).toFixed(1):'-'};};
 const group=f=>{const g={};rows.forEach(r=>(g[f(r)]=g[f(r)]||[]).push(r));return Object.entries(g);};
 const uniq=f=>[...new Set(rows.map(f))].join(', ');
-const table=(title,heads,data,keys)=>({flex:'1 1 420px',title,heads,rows:data.map((cells,i)=>({cells:cells.map((t,j)=>{const link=!!keys&&j===0;const txt=String(t),low=txt.toLowerCase(),parts=[];let at=0,f;while(q&&(f=low.indexOf(q,at))>=0){parts.push({t:txt.slice(at,f),bg:'transparent'},{t:txt.slice(f,f+q.length),bg:'#fde047'});at=f+q.length;}parts.push({t:txt.slice(at),bg:'transparent'});return{parts,link,plain:!link,go:link?()=>this.setState({detail:keys[i]}):null};})}))});
+const table=(title,heads,data,keys)=>({flex:'1 1 420px',title,heads,rows:data.map((cells,i)=>({cells:cells.map((t,j)=>{const link=!!keys&&j===0;const terms=[q,S.from.trim().toLowerCase(),S.to.trim().toLowerCase()].filter(Boolean),esc=x=>x.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&');
+const parts=(terms.length?String(t).split(new RegExp('('+terms.map(esc).join('|')+')','i')):[String(t)]).map((x,n)=>({t:x,bg:n%2?'#fde047':'transparent'}));return{parts,link,plain:!link,go:link?()=>this.setState({detail:keys[i]}):null};})}))});
 const sum=(title,head,f)=>table(title,[head,'เส้นทาง','ช่วงวิ่ง','ระยะทาง (กม.)','PA HT (ชม.)','กม./ชม.'],group(f).sort((a,b)=>b[1].length-a[1].length).slice(0,6).map(([k,a])=>{const x=stat(a);return[k,x.routes,x.n,x.km,x.h,x.v];}));
 const k=stat(rows);
-const pages=Math.max(1,Math.ceil(rows.length/10)),pg=Math.min(S.page,pages-1),part=q?rows:rows.slice(pg*10,pg*10+10);
-const legs=table((q?'ผลค้นหา “'+S.q.trim()+'”: '+new Set(rows.map(key)).size+' เส้นทาง ':'จุดออก – จุดเข้า ')+'('+rows.length+' ช่วง)',['ชื่อเส้นทาง','รหัส','จุดออก','จุดเข้า','กม.','สะสม','Cut off','ถึง','PA HT','กม./ชม.','สถานะ'],part.map(r=>[r.name,r.code,r.a,r.b,r.km==null?'-':r.km.toFixed(0),r.cum.toFixed(0),hm(r.cut),hm(r.arr),r.ht,r.v==null?'-':r.v.toFixed(1),r.check]),part.map(key));legs.flex='1 1 100%';
+const pages=Math.max(1,Math.ceil(rows.length/10)),pg=Math.min(S.page,pages-1),narrow=q||S.from||S.to,part=narrow?rows:rows.slice(pg*10,pg*10+10);
+const legs=table((narrow?'ผลค้นหา'+(q?' “'+S.q.trim()+'”':'')+(S.from?' จุดออก '+S.from:'')+(S.to?' → จุดเข้า '+S.to:'')+': '+new Set(rows.map(key)).size+' เส้นทาง ':'จุดออก – จุดเข้า ')+'('+rows.length+' ช่วง)',['ชื่อเส้นทาง','รหัส','จุดออก','จุดเข้า','กม.','สะสม','Cut off','ถึง','PA HT','กม./ชม.','สถานะ'],part.map(r=>[r.name,r.code,r.a,r.b,r.km==null?'-':r.km.toFixed(0),r.cum.toFixed(0),hm(r.cut),hm(r.arr),r.ht,r.v==null?'-':r.v.toFixed(1),r.check]),part.map(key));legs.flex='1 1 100%';
 const tables=S.route&&rows.length?[
 table('ข้อมูลเส้นทาง',['รหัสเส้นทาง','ประเภท','ชนิดรถ','ดีซีต้นทาง','ดีซีปลายทาง','ปล่อยรถ','ถึงปลายทาง'],[[uniq(r=>r.code),uniq(r=>r.type),uniq(r=>r.veh),uniq(r=>r.o),uniq(r=>r.dst),hm(rows[0].cut),hm(rows[rows.length-1].arr)]]),
 legs]:[legs,
@@ -125,14 +130,16 @@ isDetail:!!S.detail,isList:!S.detail,th:TH,d:S.detail?info():{stats:[],pins:[],l
 plate:(S.logs[S.detail]||{}).plate||'',act:(S.logs[S.detail]||{}).act0||'',
 setPlate:e=>this.setState({logs:{...S.logs,[S.detail]:{...S.logs[S.detail],plate:e.target.value}}}),
 setAct:e=>this.setState({logs:{...S.logs,[S.detail]:{...S.logs[S.detail],act0:e.target.value}}}),
-types:[['','ทั้งหมด'],['AB','AB รถทั่วไป'],['CC','CC ควบคุมอุณหภูมิ']].map(([id,label])=>({label,bg:S.type===id?'#fbbf24':'#14213d',fg:S.type===id?'#14213d':'#ffffff',go:()=>this.setState({type:id,veh:'',route:'',page:0})})),
-vehicles:[['','ทุกชนิด',new Set(base.map(key)).size],...[...new Set(base.map(r=>r.veh))].sort().map(v=>[v,v,new Set(base.filter(r=>r.veh===v).map(key)).size])].map(([id,l,n])=>({label:l+' ('+n+')',bg:S.veh===id?'#fbbf24':'#fff',go:()=>this.setState({veh:id,route:'',page:0})})),
+types:[['','ทั้งหมด'],['AB','AB รถทั่วไป'],['CC','CC ควบคุมอุณหภูมิ']].map(([id,label])=>({label,bg:S.type===id?'#fbbf24':'#14213d',fg:S.type===id?'#14213d':'#ffffff',go:()=>this.setState({from:'',to:'',type:id,veh:'',route:'',page:0})})),
+vehicles:[['','ทุกชนิด',new Set(base.map(key)).size],...[...new Set(base.map(r=>r.veh))].sort().map(v=>[v,v,new Set(base.filter(r=>r.veh===v).map(key)).size])].map(([id,l,n])=>({label:l+' ('+n+')',bg:S.veh===id?'#fbbf24':'#fff',go:()=>this.setState({from:'',to:'',veh:id,route:'',page:0})})),
 codes:[{v:'',t:'ทุกรหัส'},...[...new Map(pool.map(r=>[key(r),r.code+(S.type?'':' ('+r.type+')')]))].sort((a,b)=>a[1].localeCompare(b[1])).map(([v,t])=>({v,t}))],code:S.route,pickCode:e=>this.setState({route:e.target.value,detail:e.target.value,page:0}),
-q:S.q,search:e=>this.setState({q:e.target.value,route:'',page:0}),
+q:S.q,search:e=>this.setState({q:e.target.value,from:'',to:'',route:'',page:0}),
+from:S.from,to:S.to,froms:sug(S.from,r=>r.a,(l,v)=>goes(l,v,S.to),'from'),tos:sug(S.to,r=>r.b,(l,v)=>goes(l,S.from,v),'to'),
+pickFrom:e=>this.setState({from:e.target.value,route:'',page:0}),pickTo:e=>this.setState({to:e.target.value,route:'',page:0}),
 route:S.route,pick:e=>this.setState({route:e.target.value,detail:e.target.value,page:0}),names:[{v:'',t:'ทุกเส้นทาง'},...names.map(([v,t])=>({v,t}))],
 title:S.route?S.route.split('|')[1]:'ภาพรวมทุกเส้นทาง',
 kpis:[['เส้นทาง',k.routes],['ช่วงวิ่ง',k.n],['ระยะทางรวม (กม.)',k.km],['PA HT รวม (ชม.)',k.h],['ความเร็วเฉลี่ย (กม./ชม.)',k.v]].map(([l,v])=>({l,v})),
-tables,paged:!q&&rows.length>10,pageText:'หน้า '+(pg+1)+' / '+pages,prev:()=>this.setState({page:Math.max(0,pg-1)}),next:()=>this.setState({page:Math.min(pages-1,pg+1)})};}}
+tables,paged:!narrow&&rows.length>10,pageText:'หน้า '+(pg+1)+' / '+pages,prev:()=>this.setState({page:Math.max(0,pg-1)}),next:()=>this.setState({page:Math.min(pages-1,pg+1)})};}}
 
 return new Component();}
 let app=makeApp(data,pos);
